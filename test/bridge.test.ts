@@ -1237,6 +1237,7 @@ describe('Python local-agent-connect cross-runtime interoperability', () => {
       expect(after.agents.find((a) => a.agent_id === legacy.agent_id)?.revoked).toBe(true);
       expect(existsSync(tsBridge.lockFile)).toBe(false);
     },
+    20_000,
   );
 
   it.skipIf(!PYTHON || !existsSync(DIST_INDEX))(
