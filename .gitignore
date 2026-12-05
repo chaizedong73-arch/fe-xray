@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.fe-xray/
+*.log
+.DS_Store
