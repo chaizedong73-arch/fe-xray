@@ -395,10 +395,12 @@ export function buildBrowserLaunchArgs(opts: {
   userDataDir: string;
   windowSize?: { width: number; height: number };
   headless?: boolean;
+  noSandbox?: boolean;
 }): string[] {
   const size = opts.windowSize ?? { width: 1280, height: 800 };
   return [
     ...(opts.headless !== false ? ['--headless=new', '--disable-gpu'] : []),
+    ...(opts.noSandbox ? ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'] : []),
     REMOTE_DEBUGGING_ADDRESS_ARG,
     `--remote-debugging-port=${opts.port}`,
     `--user-data-dir=${opts.userDataDir}`,
@@ -431,7 +433,14 @@ export async function launchBrowserSession(
   const timeoutMs = options.timeoutMs ?? 20_000;
   const tempProfile = mkdtempSync(join(tmpdir(), 'fe-xray-chrome-'));
 
-  const args = buildBrowserLaunchArgs({ url, port, userDataDir: tempProfile, windowSize: size, headless: options.headless });
+  const args = buildBrowserLaunchArgs({
+    url,
+    port,
+    userDataDir: tempProfile,
+    windowSize: size,
+    headless: options.headless,
+    noSandbox: process.env.FE_XRAY_NO_SANDBOX === '1',
+  });
 
   let child: GuardedChild;
   try {

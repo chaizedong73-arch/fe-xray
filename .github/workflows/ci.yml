@@ -18,6 +18,8 @@ jobs:
     env:
       # Browser E2E must never silently skip in CI.
       FE_XRAY_REQUIRE_BROWSER_E2E: '1'
+      # Ubuntu 24.04 GitHub runners restrict unprivileged user namespaces via AppArmor.
+      FE_XRAY_NO_SANDBOX: ${{ matrix.os == 'ubuntu-latest' && '1' || '' }}
 
     steps:
       - uses: actions/checkout@v4

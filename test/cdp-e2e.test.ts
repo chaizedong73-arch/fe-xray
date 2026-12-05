@@ -130,7 +130,16 @@ describe('CDP live browser integration', () => {
       const tmpChrome = mkdtempSync(join(tmpdir(), 'fe-xray-e2e-'));
       const chrome = spawn(
         CHROME!,
-        ['--headless=new', '--disable-gpu', '--remote-debugging-port=9235', `--user-data-dir=${tmpChrome}`, `http://127.0.0.1:${port}/`],
+        [
+          '--headless=new',
+          '--disable-gpu',
+          ...(process.env.FE_XRAY_NO_SANDBOX === '1'
+            ? ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+            : []),
+          '--remote-debugging-port=9235',
+          `--user-data-dir=${tmpChrome}`,
+          `http://127.0.0.1:${port}/`,
+        ],
         { stdio: 'ignore' },
       );
 
