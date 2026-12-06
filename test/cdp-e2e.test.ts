@@ -13,6 +13,7 @@ import {
   buildHtmlReport,
   captureSnapshot,
   findBrowserExecutable,
+  findFreePort,
   diffSnapshots,
   inspectElement,
   inspectPickQueue,
@@ -128,6 +129,7 @@ describe('CDP live browser integration', () => {
       });
 
       const tmpChrome = mkdtempSync(join(tmpdir(), 'fe-xray-e2e-'));
+      const debugPort = await findFreePort();
       const chrome = spawn(
         CHROME!,
         [
@@ -136,7 +138,8 @@ describe('CDP live browser integration', () => {
           ...(process.env.FE_XRAY_NO_SANDBOX === '1'
             ? ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
             : []),
-          '--remote-debugging-port=9235',
+          '--remote-debugging-address=127.0.0.1',
+          `--remote-debugging-port=${debugPort}`,
           `--user-data-dir=${tmpChrome}`,
           `http://127.0.0.1:${port}/`,
         ],
@@ -145,10 +148,10 @@ describe('CDP live browser integration', () => {
 
       try {
         let target;
-        for (let i = 0; i < 40; i++) {
+        for (let i = 0; i < 80; i++) {
           await new Promise((r) => setTimeout(r, 250));
           try {
-            target = await pickCdpTarget({ port: 9235, match: `127.0.0.1:${port}` });
+            target = await pickCdpTarget({ port: debugPort, match: `127.0.0.1:${port}` });
             if (target) break;
           } catch {
             /* wait for Chrome */
